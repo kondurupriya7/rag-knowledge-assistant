@@ -1,0 +1,54 @@
+.upload-card {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: system-ui, sans-serif;
+}
+
+button {
+  margin-left: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.error {
+  color: #b00020;
+}
+
+.result {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #f4f7ff;
+  border-radius: 6px;
+}
+
+.preview-label {
+  margin-bottom: 0.15rem;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.preview {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #333;
+}
+
+.muted {
+  color: #777;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}

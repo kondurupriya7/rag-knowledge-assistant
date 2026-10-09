@@ -1,0 +1,49 @@
+<div class="upload-card">
+  <h2>Upload a document</h2>
+
+  <input type="file" accept=".txt,.pdf" (change)="onFileSelected($event)" />
+
+  <button (click)="upload()" [disabled]="!selectedFile() || isUploading()">
+    {{ isUploading() ? 'Uploading…' : 'Upload & chunk' }}
+  </button>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (lastResult()) {
+    <div class="result">
+      <p>
+        <strong>{{ lastResult()!.filename }}</strong>
+        — {{ lastResult()!.char_count }} characters
+        → {{ lastResult()!.num_chunks }} chunks
+      </p>
+      <p class="preview-label">Preview of first chunk:</p>
+      <p class="preview">{{ lastResult()!.preview[0] }}…</p>
+    </div>
+  }
+
+  <h3>Uploaded documents</h3>
+  @if (documents().length === 0) {
+    <p class="muted">No documents uploaded yet.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Chunks</th>
+          <th>Uploaded</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents(); track doc.id) {
+          <tr>
+            <td>{{ doc.filename }}</td>
+            <td>{{ doc.num_chunks }}</td>
+            <td>{{ doc.uploaded_at | date: 'short' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
