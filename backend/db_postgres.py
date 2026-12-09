@@ -72,7 +72,24 @@ def init_db():
                 )
                 """
             )
+            # Milestone 2: embedding column (384 dims = bge-small-en-v1.5).
+            # Must match EMBEDDING_DIM in embeddings.py.
+            cur.execute(
+                "ALTER TABLE chunks ADD COLUMN IF NOT EXISTS embedding vector(384)"
+            )
+            # HNSW index for fast approximate cosine-similarity search.
+            cur.execute(
+                """
+                CREATE INDEX IF NOT EXISTS chunks_embedding_idx
+                ON chunks USING hnsw (embedding vector_cosine_ops)
+                """
+            )
         conn.commit()
+
+
+def _to_pgvector(vec) -> str:
+    """pgvector accepts vectors as text like '[0.1,0.2,...]'."""
+    return "[" + ",".join(f"{x:.6f}" for x in vec) + "]"
 
 
 def insert_document(filename: str, char_count: int) -> int:
@@ -91,15 +108,52 @@ def insert_document(filename: str, char_count: int) -> int:
         return document_id
 
 
-def insert_chunks(document_id: int, chunks) -> None:
+def insert_chunks(document_id: int, chunks, embeddings=None) -> None:
+    """Store chunks; `embeddings` is an optional list of vectors, one per chunk."""
+    if embeddings is None:
+        embeddings = [None] * len(chunks)
+    rows = [
+        (
+            document_id,
+            c.index,
+            c.text,
+            c.char_count,
+            _to_pgvector(e) if e is not None else None,
+        )
+        for c, e in zip(chunks, embeddings)
+    ]
     with get_connection() as conn:
         with conn.cursor() as cur:
             psycopg2.extras.execute_values(
                 cur,
-                "INSERT INTO chunks (document_id, chunk_index, text, char_count) VALUES %s",
-                [(document_id, c.index, c.text, c.char_count) for c in chunks],
+                """
+                INSERT INTO chunks (document_id, chunk_index, text, char_count, embedding)
+                VALUES %s
+                """,
+                rows,
+                template="(%s, %s, %s, %s, %s::vector)",
             )
         conn.commit()
+
+
+def search_chunks(query_embedding, top_k: int = 5):
+    """Return the top_k chunks most similar to the query (cosine similarity)."""
+    qvec = _to_pgvector(query_embedding)
+    with get_connection() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                """
+                SELECT d.id AS document_id, d.filename, c.chunk_index, c.text,
+                       1 - (c.embedding <=> %s::vector) AS similarity
+                FROM chunks c
+                JOIN documents d ON d.id = c.document_id
+                WHERE c.embedding IS NOT NULL
+                ORDER BY c.embedding <=> %s::vector
+                LIMIT %s
+                """,
+                (qvec, qvec, top_k),
+            )
+            return [dict(row) for row in cur.fetchall()]
 
 
 def list_documents():

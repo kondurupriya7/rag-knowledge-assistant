@@ -24,7 +24,8 @@ from pydantic import BaseModel
 # Storage backend is chosen by an env var so you can switch between local
 # SQLite (for quick dev) and Amazon RDS Postgres without editing code:
 #   USE_POSTGRES=true uvicorn main:app --reload --port 8000
-if os.environ.get("USE_POSTGRES", "false").lower() == "true":
+USE_POSTGRES = os.environ.get("USE_POSTGRES", "false").lower() == "true"
+if USE_POSTGRES:
     import db_postgres as db
 else:
     import db
@@ -77,7 +78,13 @@ async def upload_document(file: UploadFile = File(...)):
     chunks = chunk_text(text, chunk_size=1000, overlap=150)
 
     document_id = db.insert_document(file.filename, char_count=len(text))
-    db.insert_chunks(document_id, chunks)
+    if USE_POSTGRES:
+        # Milestone 2: embed every chunk locally and store the vectors.
+        from embeddings import embed_texts
+
+        db.insert_chunks(document_id, chunks, embed_texts([c.text for c in chunks]))
+    else:
+        db.insert_chunks(document_id, chunks)
 
     return UploadResponse(
         document_id=document_id,
@@ -91,6 +98,27 @@ async def upload_document(file: UploadFile = File(...)):
 @app.get("/documents")
 def list_documents():
     return db.list_documents()
+
+
+class SearchRequest(BaseModel):
+    query: str
+    top_k: int = 5
+
+
+@app.post("/search")
+def search(request: SearchRequest):
+    """Milestone 2: semantic search over all uploaded chunks."""
+    if not USE_POSTGRES:
+        raise HTTPException(
+            status_code=501,
+            detail="Search needs pgvector. Start with USE_POSTGRES=true (see README).",
+        )
+    if not request.query.strip():
+        raise HTTPException(status_code=400, detail="Query must not be empty.")
+
+    from embeddings import embed_query
+
+    return db.search_chunks(embed_query(request.query), top_k=request.top_k)
 
 
 @app.get("/documents/{document_id}/chunks")

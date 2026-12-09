@@ -6,3 +6,6 @@ pypdf==5.*
 # Needed only if you're using db_postgres.py (Amazon RDS) instead of db.py (local SQLite)
 psycopg2-binary==2.9.*
 python-dotenv==1.0.*
+
+# Milestone 2: local embeddings (ONNX, no PyTorch)
+fastembed>=0.4
