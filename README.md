@@ -9,8 +9,8 @@ A full-stack retrieval-augmented generation (RAG) app: upload documents, split t
 | Milestone | Description | State |
 |---|---|---|
 | 1 | Upload, extract text, chunk, store | Done |
-| 2 | Embeddings + vector search (pgvector) | Next |
-| 3 | Grounded Q&A with Claude + citations | Planned |
+| 2 | Embeddings + vector search (pgvector) | Done |
+| 3 | Grounded Q&A with Claude + citations | Next |
 | 4 | UI polish + deployment | Planned |
 
 ## Project structure
