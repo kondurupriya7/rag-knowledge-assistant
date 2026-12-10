@@ -121,6 +121,51 @@ def search(request: SearchRequest):
     return db.search_chunks(embed_query(request.query), top_k=request.top_k)
 
 
+class AskRequest(BaseModel):
+    question: str
+    top_k: int = 4
+
+
+@app.post("/ask")
+def ask(request: AskRequest):
+    """Milestone 3: answer a question from the uploaded documents, with citations."""
+    if not USE_POSTGRES:
+        raise HTTPException(
+            status_code=501,
+            detail="Ask needs pgvector. Start with USE_POSTGRES=true (see README).",
+        )
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="Question must not be empty.")
+
+    from embeddings import embed_query
+    from qa import QAError, ask_claude
+
+    chunks = db.search_chunks(embed_query(request.question), top_k=request.top_k)
+    if not chunks:
+        raise HTTPException(
+            status_code=404,
+            detail="No documents with embeddings found. Upload a document first.",
+        )
+
+    try:
+        result = ask_claude(request.question, chunks)
+    except QAError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+    result["sources"] = [
+        {
+            "citation": i,
+            "document_id": c["document_id"],
+            "filename": c["filename"],
+            "chunk_index": c["chunk_index"],
+            "similarity": round(float(c["similarity"]), 4),
+            "text": c["text"],
+        }
+        for i, c in enumerate(chunks, start=1)
+    ]
+    return result
+
+
 @app.get("/documents/{document_id}/chunks")
 def get_chunks(document_id: int):
     chunks = db.get_chunks_for_document(document_id)
