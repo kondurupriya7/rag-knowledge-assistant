@@ -1,0 +1,67 @@
+.ask-card {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: system-ui, sans-serif;
+}
+
+.ask-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+input {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+button {
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+}
+
+.error {
+  color: #b00020;
+}
+
+.answer {
+  margin-top: 1rem;
+  padding: 0.9rem;
+  background: #f4f7ff;
+  border-radius: 6px;
+}
+
+.answer h3 {
+  margin: 0 0 0.4rem;
+}
+
+.answer-text {
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+.usage {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.source {
+  margin-bottom: 0.4rem;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.source summary {
+  cursor: pointer;
+}
+
+.source p {
+  white-space: pre-wrap;
+  color: #444;
+}

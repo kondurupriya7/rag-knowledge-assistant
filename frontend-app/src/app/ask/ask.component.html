@@ -1,0 +1,42 @@
+<div class="ask-card">
+  <h2>Ask your documents</h2>
+
+  <div class="ask-row">
+    <input
+      type="text"
+      placeholder="e.g. Why is chunk overlap used?"
+      [value]="question()"
+      (input)="onQuestionInput($event)"
+      (keydown.enter)="ask()"
+    />
+    <button (click)="ask()" [disabled]="!question().trim() || isLoading()">
+      {{ isLoading() ? 'Thinking…' : 'Ask' }}
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (result(); as r) {
+    <div class="answer">
+      <h3>Answer</h3>
+      <p class="answer-text">{{ r.answer }}</p>
+      <p class="usage">
+        {{ r.model }} · {{ r.usage.input_tokens }} in / {{ r.usage.output_tokens }} out tokens ·
+        about ${{ r.usage.estimated_cost_usd }}
+      </p>
+    </div>
+
+    <h3>Sources</h3>
+    @for (s of r.sources; track s.citation) {
+      <details class="source">
+        <summary>
+          [{{ s.citation }}] {{ s.filename }} · chunk {{ s.chunk_index }} ·
+          similarity {{ s.similarity }}
+        </summary>
+        <p>{{ s.text }}</p>
+      </details>
+    }
+  }
+</div>
