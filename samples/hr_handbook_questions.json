@@ -1,0 +1,122 @@
+{
+  "document": "northwind_hr_handbook.pdf",
+  "questions": [
+    {
+      "question": "How much paid leave does the primary caregiver get after having a baby?",
+      "expect": "16 weeks of fully paid parental leave",
+      "note": "Meaning match: question never says 'parental leave'"
+    },
+    {
+      "question": "What is Form HR-204 used for?",
+      "expect": "Form HR-204",
+      "note": "Exact-term match: keyword search shines"
+    },
+    {
+      "question": "How many unused vacation days can I carry over, and when do they expire?",
+      "expect": "March 31",
+      "note": "Paraphrase: 'vacation' vs 'PTO'"
+    },
+    {
+      "question": "When do I need a doctor's note for being off sick?",
+      "expect": "longer than 3 consecutive days",
+      "note": "Specific detail"
+    },
+    {
+      "question": "Is there money for setting up a home office?",
+      "expect": "one-time home office stipend of $500",
+      "note": "Paraphrase: 'money' vs 'stipend'"
+    },
+    {
+      "question": "Do I need approval before booking an expensive business trip?",
+      "expect": "more than $500 requires written pre-approval",
+      "note": "Policy threshold"
+    },
+    {
+      "question": "Who do I report a lost laptop to, and how fast?",
+      "expect": "within 24 hours",
+      "note": "Spans security section"
+    },
+    {
+      "question": "What is the yearly budget for courses and certifications?",
+      "expect": "$1,500",
+      "note": "Number lookup"
+    },
+    {
+      "question": "Is there a program for people returning after a career break?",
+      "expect": "Returnship",
+      "note": "Ties to your own story"
+    },
+    {
+      "question": "How much notice should a manager give when resigning?",
+      "expect": "Managers and directors are asked to give 4 weeks",
+      "note": "Detail inside a longer paragraph"
+    },
+    {
+      "question": "When are performance reviews held?",
+      "expect": "June and in December",
+      "note": "Simple fact"
+    },
+    {
+      "question": "How much does the company match on retirement contributions?",
+      "expect": "4 percent",
+      "note": "Paraphrase: 'retirement' vs '401(k)'"
+    },
+    {
+      "question": "How much extra pay do engineers get for being on call?",
+      "expect": "stipend of $300 per week",
+      "note": "Paraphrase: 'extra pay' vs 'stipend'; new section"
+    },
+    {
+      "question": "Are contractors eligible for paid time off?",
+      "expect": "not eligible for paid time off",
+      "note": "Look-alike policy: contractors vs employees"
+    },
+    {
+      "question": "How much is the referral bonus and when is it paid?",
+      "expect": "referral bonus of $2,000",
+      "note": "New section"
+    },
+    {
+      "question": "How many paid days can I take to volunteer?",
+      "expect": "2 paid volunteer days",
+      "note": "Look-alike: floating holidays also say 2 days"
+    },
+    {
+      "question": "How many mental health days do I get?",
+      "expect": "2 mental health days per year",
+      "note": "Look-alike: sick leave"
+    },
+    {
+      "question": "How long is the probation period for new hires?",
+      "expect": "probation period lasts 90 days",
+      "note": "New section; 90 appears in several places"
+    },
+    {
+      "question": "What does it cost to replace a lost office badge?",
+      "expect": "costs $25",
+      "note": "Small detail in a facilities section"
+    },
+    {
+      "question": "How many paid days off do I get if a parent dies?",
+      "expect": "5 paid days for the death of an immediate family member",
+      "note": "Paraphrase: 'parent dies' vs 'bereavement'"
+    },
+    {
+      "question": "How long are customer support tickets kept?",
+      "expect": "retained for 2 years",
+      "note": "Data retention section"
+    },
+    {
+      "question": "What is the monthly limit on a company credit card?",
+      "expect": "monthly limit of $3,000",
+      "note": "Look-alike: other dollar amounts"
+    }
+  ],
+  "unanswerable": [
+    "What is the policy on stock options?",
+    "What is the office dress code?"
+  ],
+  "tricky_answerable": [
+    "Does Northwind Labs offer pet insurance?"
+  ]
+}

@@ -7,7 +7,8 @@ export interface Source {
   document_id: number;
   filename: string;
   chunk_index: number;
-  similarity: number;
+  similarity: number | null;
+  relevance: number | null;
   text: string;
 }
 

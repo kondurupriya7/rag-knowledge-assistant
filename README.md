@@ -10,8 +10,10 @@ A full-stack retrieval-augmented generation (RAG) app: upload documents, split t
 |---|---|---|
 | 1 | Upload, extract text, chunk, store | Done |
 | 2 | Embeddings + vector search (pgvector) | Done |
-| 3 | Grounded Q&A with Claude + citations | Next |
-| 4 | UI polish + deployment | Planned |
+| 3 | Grounded Q&A with Claude + citations | Done |
+| 4 | Angular question UI | Done |
+| 5 | Hybrid search + reranking + evaluation | Done |
+| 6 | Deployment | Planned |
 
 ## Project structure
 
@@ -81,6 +83,45 @@ The first upload downloads the embedding model (~130 MB, one time). Then:
 3. The top results should be the chunks about chunking, with a `similarity` score. Try a few differently worded questions; matches should follow meaning, not exact words.
 
 Documents uploaded before this milestone (or with SQLite) have no embeddings; re-upload them.
+
+## Milestone 3: grounded Q&A with Claude
+
+Add your key to `backend/.env` (git-ignored; never commit it):
+
+```
+ANTHROPIC_API_KEY=your-key-here
+# optional: ANTHROPIC_MODEL=claude-haiku-4-5-20251001
+```
+
+Then `pip install -r requirements.txt` (adds `anthropic`), restart the backend with `USE_POSTGRES=true`, and call `POST /ask`:
+
+```json
+{"question": "Why is chunk overlap used?", "top_k": 4}
+```
+
+The response has the `answer` (with citations like `[1]`), the `sources` it was based on, and `usage` with token counts and an estimated cost. If the prepaid credit runs out, the endpoint returns a 402 with a message to add credit in the Claude Console.
+
+## Milestone 5: hybrid search, reranking, and evaluation
+
+Vector search finds chunks with similar meaning but can blur exact terms (form numbers, names). Retrieval now has three modes (`mode` on `/search` and `/ask`):
+
+| Mode | How it works |
+|---|---|
+| `vector` | pgvector cosine similarity only (Milestone 2 behavior) |
+| `hybrid` | vector + Postgres full-text keyword search, merged with Reciprocal Rank Fusion |
+| `hybrid_rerank` | hybrid, then a cross-encoder reranks the top candidates (default for `/ask`) |
+
+Upgrade steps: `pip install -r requirements.txt`, restart the backend (it adds a `tsv` column and index on startup). The reranker model (~80 MB) downloads on first use. Existing documents need no re-upload: the keyword column fills in automatically.
+
+**Demo document:** `samples/northwind_hr_handbook.pdf` is a fictional 6-page HR handbook (about 21 chunks). `samples/DEMO_QUESTIONS.md` lists demo questions with expected answers.
+
+**Evaluate retrieval** (no API cost). Upload the handbook, then from `backend`:
+
+```bash
+USE_POSTGRES=true python eval.py --k 3
+```
+
+It prints, for 22 questions, whether the right chunk appears in the top 3 for each mode, plus the hit rate and average latency. Record your own numbers here once you've run it.
 
 ## Using Amazon RDS instead of SQLite (optional)
 

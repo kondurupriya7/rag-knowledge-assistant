@@ -100,14 +100,20 @@ def list_documents():
     return db.list_documents()
 
 
+VALID_MODES = ("vector", "hybrid", "hybrid_rerank")
+
+
 class SearchRequest(BaseModel):
     query: str
     top_k: int = 5
+    # "vector" = Milestone 2 behavior; "hybrid" adds keyword search (Milestone 5);
+    # "hybrid_rerank" also reranks with a cross-encoder.
+    mode: str = "vector"
 
 
 @app.post("/search")
 def search(request: SearchRequest):
-    """Milestone 2: semantic search over all uploaded chunks."""
+    """Search over all uploaded chunks (vector, hybrid, or hybrid + rerank)."""
     if not USE_POSTGRES:
         raise HTTPException(
             status_code=501,
@@ -115,15 +121,18 @@ def search(request: SearchRequest):
         )
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query must not be empty.")
+    if request.mode not in VALID_MODES:
+        raise HTTPException(status_code=400, detail=f"mode must be one of {VALID_MODES}.")
 
-    from embeddings import embed_query
+    from retrieval import retrieve
 
-    return db.search_chunks(embed_query(request.query), top_k=request.top_k)
+    return retrieve(request.query, top_k=request.top_k, mode=request.mode)
 
 
 class AskRequest(BaseModel):
     question: str
     top_k: int = 4
+    mode: str = "hybrid_rerank"
 
 
 @app.post("/ask")
@@ -137,10 +146,13 @@ def ask(request: AskRequest):
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question must not be empty.")
 
-    from embeddings import embed_query
     from qa import QAError, ask_claude
+    from retrieval import retrieve
 
-    chunks = db.search_chunks(embed_query(request.question), top_k=request.top_k)
+    if request.mode not in VALID_MODES:
+        raise HTTPException(status_code=400, detail=f"mode must be one of {VALID_MODES}.")
+
+    chunks = retrieve(request.question, top_k=request.top_k, mode=request.mode)
     if not chunks:
         raise HTTPException(
             status_code=404,
@@ -158,7 +170,9 @@ def ask(request: AskRequest):
             "document_id": c["document_id"],
             "filename": c["filename"],
             "chunk_index": c["chunk_index"],
-            "similarity": round(float(c["similarity"]), 4),
+            # Vector similarity is None for chunks only found by keyword search.
+            "similarity": round(float(c["similarity"]), 4) if c.get("similarity") is not None else None,
+            "relevance": round(float(c["rerank_score"]), 4) if "rerank_score" in c else None,
             "text": c["text"],
         }
         for i, c in enumerate(chunks, start=1)

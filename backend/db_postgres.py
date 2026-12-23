@@ -19,6 +19,7 @@ Setup:
 """
 
 import os
+import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -84,6 +85,17 @@ def init_db():
                 ON chunks USING hnsw (embedding vector_cosine_ops)
                 """
             )
+            # Milestone 5: full-text (keyword) search column, maintained
+            # automatically by Postgres, plus a GIN index. Requires Postgres 12+.
+            cur.execute(
+                """
+                ALTER TABLE chunks ADD COLUMN IF NOT EXISTS tsv tsvector
+                GENERATED ALWAYS AS (to_tsvector('english', text)) STORED
+                """
+            )
+            cur.execute(
+                "CREATE INDEX IF NOT EXISTS chunks_tsv_idx ON chunks USING gin (tsv)"
+            )
         conn.commit()
 
 
@@ -143,7 +155,8 @@ def search_chunks(query_embedding, top_k: int = 5):
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
                 """
-                SELECT d.id AS document_id, d.filename, c.chunk_index, c.text,
+                SELECT c.id AS chunk_id, d.id AS document_id, d.filename,
+                       c.chunk_index, c.text,
                        1 - (c.embedding <=> %s::vector) AS similarity
                 FROM chunks c
                 JOIN documents d ON d.id = c.document_id
@@ -152,6 +165,36 @@ def search_chunks(query_embedding, top_k: int = 5):
                 LIMIT %s
                 """,
                 (qvec, qvec, top_k),
+            )
+            return [dict(row) for row in cur.fetchall()]
+
+
+def keyword_search_chunks(query: str, limit: int = 20):
+    """
+    Keyword (full-text) search. Good at exact terms that embeddings can blur,
+    like form numbers ("HR-204"), names, and acronyms.
+
+    Words are OR-ed together (a natural-language question rarely contains
+    every word of the matching passage) and ranked with ts_rank.
+    """
+    words = re.findall(r"[A-Za-z0-9]+", query)
+    if not words:
+        return []
+    tsquery = " | ".join(words)
+    with get_connection() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                """
+                SELECT c.id AS chunk_id, d.id AS document_id, d.filename,
+                       c.chunk_index, c.text,
+                       ts_rank(c.tsv, to_tsquery('english', %s)) AS keyword_score
+                FROM chunks c
+                JOIN documents d ON d.id = c.document_id
+                WHERE c.tsv @@ to_tsquery('english', %s)
+                ORDER BY keyword_score DESC
+                LIMIT %s
+                """,
+                (tsquery, tsquery, limit),
             )
             return [dict(row) for row in cur.fetchall()]
 

@@ -32,8 +32,13 @@
     @for (s of r.sources; track s.citation) {
       <details class="source">
         <summary>
-          [{{ s.citation }}] {{ s.filename }} · chunk {{ s.chunk_index }} ·
-          similarity {{ s.similarity }}
+          [{{ s.citation }}] {{ s.filename }} · chunk {{ s.chunk_index }}
+          @if (s.relevance !== null) {
+            · relevance {{ s.relevance }}
+          }
+          @if (s.similarity !== null) {
+            · similarity {{ s.similarity }}
+          }
         </summary>
         <p>{{ s.text }}</p>
       </details>
