@@ -15,6 +15,20 @@ A full-stack retrieval-augmented generation (RAG) app: upload documents, split t
 | 5 | Hybrid search + reranking + evaluation | Done |
 | 6 | Deployment | Planned |
 
+## Screenshots
+
+**Cited answer, with the source chunk and relevance score**
+
+![Answer with citations](docs/Screenshot%202026-12-23%20at%201.49.21%20PM.png)
+
+**A question the documents can't answer: no guessing**
+
+![Not-found answer](docs/Screenshot%202026-12-23%20at%201.50.24%20PM.png)
+
+**Retrieval evaluation (22 questions, top-3)**
+
+![Eval results](docs/Screenshot%202026-12-23%20at%201.51.39%20PM.png)
+
 ## Architecture
 
 ```mermaid
