@@ -15,6 +15,24 @@ A full-stack retrieval-augmented generation (RAG) app: upload documents, split t
 | 5 | Hybrid search + reranking + evaluation | Done |
 | 6 | Deployment | Planned |
 
+## Architecture
+
+```mermaid
+flowchart TD
+  UI["Angular UI<br/>Upload and ask"] --> API
+  subgraph API["FastAPI backend"]
+    ING["Ingestion<br/>Extract and chunk text<br/>Embed locally (fastembed)"]
+    QRY["Query<br/>Vector + keyword search<br/>Rerank, then prompt"]
+  end
+  ING --> DB[("PostgreSQL + pgvector<br/>Chunks, vectors, keywords")]
+  QRY --> DB
+  QRY --> LLM["Claude API<br/>Answers with citations"]
+```
+
+- **Upload path:** extract text, split into overlapping chunks, embed each chunk with a local model, store chunks, vectors, and a keyword index in Postgres.
+- **Question path:** embed the question, run vector and keyword search, merge with Reciprocal Rank Fusion, rerank, then send the top chunks to Claude for a cited answer.
+- Embeddings and reranking run locally; only the final answer call to Claude is billed.
+
 ## Project structure
 
 ```
