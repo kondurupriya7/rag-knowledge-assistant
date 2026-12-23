@@ -27,8 +27,10 @@ OUTPUT_PRICE_PER_M = 5.0
 SYSTEM_PROMPT = (
     "You answer questions using ONLY the numbered context passages provided. "
     "Cite the passages you used with bracketed numbers like [1] or [2][3]. "
-    "If the passages do not contain the answer, say you could not find it in "
-    "the uploaded documents instead of guessing. Be concise."
+    "Write plain text only: no markdown, no asterisks, no bullet symbols. "
+    "If the passages do not contain the answer, reply only with: "
+    "'I could not find this in the uploaded documents.' Do not describe or "
+    "summarize the passages and do not guess. Be concise."
 )
 
 

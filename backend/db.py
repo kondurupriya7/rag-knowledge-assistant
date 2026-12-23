@@ -83,6 +83,15 @@ def list_documents():
         return [dict(row) for row in rows]
 
 
+def delete_document(document_id: int) -> bool:
+    """Delete a document and its chunks. Returns False if it didn't exist."""
+    with get_connection() as conn:
+        conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
+        cur = conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+        conn.commit()
+        return cur.rowcount > 0
+
+
 def get_chunks_for_document(document_id: int):
     with get_connection() as conn:
         rows = conn.execute(

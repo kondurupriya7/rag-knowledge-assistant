@@ -1,1 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global theme: one indigo accent plus neutral grays. Components read these variables. */
+:root {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h2,
+h3 {
+  color: var(--text);
+}

@@ -2,13 +2,13 @@
   <h2>Ask your documents</h2>
 
   <div class="ask-row">
-    <input
-      type="text"
-      placeholder="e.g. Why is chunk overlap used?"
+    <textarea
+      rows="2"
+      placeholder="e.g. Why is chunk overlap used? (Enter to ask, Shift+Enter for a new line)"
       [value]="question()"
       (input)="onQuestionInput($event)"
-      (keydown.enter)="ask()"
-    />
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
     <button (click)="ask()" [disabled]="!question().trim() || isLoading()">
       {{ isLoading() ? 'Thinking…' : 'Ask' }}
     </button>
@@ -21,7 +21,11 @@
   @if (result(); as r) {
     <div class="answer">
       <h3>Answer</h3>
-      <p class="answer-text">{{ r.answer }}</p>
+      <p class="answer-text">
+        @for (part of answerParts(r.answer); track $index) {
+          <span [class.cite]="part.cite">{{ part.text }}</span>
+        }
+      </p>
       <p class="usage">
         {{ r.model }} · {{ r.usage.input_tokens }} in / {{ r.usage.output_tokens }} out tokens ·
         about ${{ r.usage.estimated_cost_usd }}
@@ -32,7 +36,7 @@
     @for (s of r.sources; track s.citation) {
       <details class="source">
         <summary>
-          [{{ s.citation }}] {{ s.filename }} · chunk {{ s.chunk_index }}
+          <span class="cite">[{{ s.citation }}]</span> {{ s.filename }} · chunk {{ s.chunk_index }}
           @if (s.relevance !== null) {
             · relevance {{ s.relevance }}
           }

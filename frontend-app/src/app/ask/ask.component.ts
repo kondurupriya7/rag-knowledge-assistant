@@ -17,7 +17,25 @@ export class AskComponent {
   constructor(private askService: AskService) {}
 
   onQuestionInput(event: Event): void {
-    this.question.set((event.target as HTMLInputElement).value);
+    this.question.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  /** Split the answer so "[1]"-style citations can be shown as badges. */
+  answerParts(answer: string): { text: string; cite: boolean }[] {
+    return answer
+      .replace(/\*\*/g, '') // drop stray markdown bold markers
+      .split(/(\[\d+\])/g)
+      .filter((part) => part !== '')
+      .map((part) => ({ text: part, cite: /^\[\d+\]$/.test(part) }));
+  }
+
+  onEnter(event: Event): void {
+    // Enter asks; Shift+Enter inserts a new line.
+    if ((event as KeyboardEvent).shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    this.ask();
   }
 
   ask(): void {

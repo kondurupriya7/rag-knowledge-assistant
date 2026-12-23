@@ -34,4 +34,8 @@ export class UploadService {
   listDocuments(): Observable<DocumentSummary[]> {
     return this.http.get<DocumentSummary[]>(`${this.apiBase}/documents`);
   }
+
+  deleteDocument(id: number): Observable<{ deleted: number }> {
+    return this.http.delete<{ deleted: number }>(`${this.apiBase}/documents/${id}`);
+  }
 }

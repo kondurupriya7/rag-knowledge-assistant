@@ -1,7 +1,7 @@
 <div class="upload-card">
   <h2>Upload a document</h2>
 
-  <input type="file" accept=".txt,.pdf" (change)="onFileSelected($event)" />
+  <input #fileInput type="file" accept=".txt,.pdf" (change)="onFileSelected($event)" />
 
   <button (click)="upload()" [disabled]="!selectedFile() || isUploading()">
     {{ isUploading() ? 'Uploading…' : 'Upload & chunk' }}
@@ -33,14 +33,16 @@
           <th>Filename</th>
           <th>Chunks</th>
           <th>Uploaded</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
         @for (doc of documents(); track doc.id) {
           <tr>
-            <td>{{ doc.filename }}</td>
+            <td class="filename">{{ doc.filename }}</td>
             <td>{{ doc.num_chunks }}</td>
             <td>{{ doc.uploaded_at | date: 'short' }}</td>
+            <td><button class="delete-btn" (click)="deleteDocument(doc)">Delete</button></td>
           </tr>
         }
       </tbody>

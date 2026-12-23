@@ -15,6 +15,7 @@ code yet, which is the fastest way to confirm this milestone works before
 wiring up Angular.
 """
 
+import math
 import os
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -172,12 +173,25 @@ def ask(request: AskRequest):
             "chunk_index": c["chunk_index"],
             # Vector similarity is None for chunks only found by keyword search.
             "similarity": round(float(c["similarity"]), 4) if c.get("similarity") is not None else None,
-            "relevance": round(float(c["rerank_score"]), 4) if "rerank_score" in c else None,
+            # Raw reranker scores are logits (can be negative); squash to 0-1 for display.
+            "relevance": (
+                round(1 / (1 + math.exp(-max(min(float(c["rerank_score"]), 50.0), -50.0))), 3)
+                if "rerank_score" in c
+                else None
+            ),
             "text": c["text"],
         }
         for i, c in enumerate(chunks, start=1)
     ]
     return result
+
+
+@app.delete("/documents/{document_id}")
+def delete_document(document_id: int):
+    """Delete a document and all of its chunks and embeddings."""
+    if not db.delete_document(document_id):
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return {"deleted": document_id}
 
 
 @app.get("/documents/{document_id}/chunks")

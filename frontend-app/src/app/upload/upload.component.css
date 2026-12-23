@@ -1,43 +1,73 @@
 .upload-card {
-  max-width: 560px;
-  margin: 2rem auto;
+  margin: 0;
   padding: 1.5rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   font-family: system-ui, sans-serif;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 button {
   margin-left: 0.75rem;
   padding: 0.4rem 0.9rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
   cursor: pointer;
 }
 
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+button:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
 .error {
-  color: #b00020;
+  color: var(--danger);
 }
 
 .result {
   margin-top: 1rem;
   padding: 0.75rem;
-  background: #f4f7ff;
-  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
 }
 
 .preview-label {
   margin-bottom: 0.15rem;
   font-size: 0.85rem;
-  color: #555;
+  color: var(--muted);
 }
 
 .preview {
   font-size: 0.9rem;
   font-style: italic;
-  color: #333;
+  color: var(--text);
 }
 
 .muted {
-  color: #777;
+  color: var(--muted);
 }
 
 table {
@@ -46,9 +76,37 @@ table {
   margin-top: 0.5rem;
 }
 
-th, td {
+th,
+td {
   text-align: left;
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid #eee;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--border);
   font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* Only the filename may wrap; dates, counts, and buttons stay on one line. */
+td.filename {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.delete-btn {
+  margin-left: 0;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: #fff;
+  color: var(--danger);
+  border: 1px solid #fca5a5;
+}
+
+.delete-btn:hover:not(:disabled) {
+  background: var(--danger-soft);
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, signal } from '@angular/core';
 
 import { DocumentSummary, UploadResponse, UploadService } from './upload.service';
 
@@ -11,6 +11,8 @@ import { DocumentSummary, UploadResponse, UploadService } from './upload.service
   styleUrl: './upload.component.css',
 })
 export class UploadComponent {
+  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
+
   selectedFile = signal<File | null>(null);
   isUploading = signal(false);
   errorMessage = signal<string | null>(null);
@@ -41,11 +43,27 @@ export class UploadComponent {
         this.lastResult.set(result);
         this.isUploading.set(false);
         this.selectedFile.set(null);
+        if (this.fileInput) {
+          this.fileInput.nativeElement.value = ''; // clear the visible file name
+        }
         this.refreshDocuments();
       },
       error: (err) => {
         this.errorMessage.set(err?.error?.detail ?? 'Upload failed. Is the backend running?');
         this.isUploading.set(false);
+      },
+    });
+  }
+
+  deleteDocument(doc: DocumentSummary): void {
+    if (!confirm(`Delete "${doc.filename}" and its ${doc.num_chunks} chunks?`)) {
+      return;
+    }
+    this.errorMessage.set(null);
+    this.uploadService.deleteDocument(doc.id).subscribe({
+      next: () => this.refreshDocuments(),
+      error: (err) => {
+        this.errorMessage.set(err?.error?.detail ?? 'Delete failed. Is the backend running?');
       },
     });
   }

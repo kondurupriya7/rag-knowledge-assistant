@@ -199,6 +199,16 @@ def keyword_search_chunks(query: str, limit: int = 20):
             return [dict(row) for row in cur.fetchall()]
 
 
+def delete_document(document_id: int) -> bool:
+    """Delete a document; its chunks go with it (ON DELETE CASCADE)."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM documents WHERE id = %s", (document_id,))
+            deleted = cur.rowcount > 0
+        conn.commit()
+        return deleted
+
+
 def list_documents():
     with get_connection() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
